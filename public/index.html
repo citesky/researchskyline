@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Research Skyline</title>
+<script>
+  document.documentElement.dataset.theme=localStorage.getItem("skyline-theme")==="bright"?"bright":"dark";
+</script>
+<link rel="stylesheet" href="/style.css">
+<canvas id="panorama" aria-hidden="true"></canvas>
+<header>
+  <a href="/" class="brand"><svg viewBox="0 0 36 36" width="36" height="36" fill="currentColor" aria-hidden="true"><path d="M1 33V21l6-4v16zm9 0V11l6-8v30zm9 0V13h6v20zm9 0V19l6 3v11z"/></svg>Research Skyline</a>
+  <div class="header-actions">
+    <a href="https://openalex.org/" target="_blank" rel="noopener">Data by OpenAlex ↗</a>
+    <button id="theme" type="button" role="switch" aria-label="Bright mode" aria-checked="false">
+      <span aria-hidden="true">☀</span><span aria-hidden="true">☾</span>
+    </button>
+  </div>
+</header>
+<main>
+  <div id="intro">
+    <small>Turn publications into a city</small>
+    <h1><span>Your research </span><em>skyline.</em></h1>
+    <p>Every paper is a building. Every citation adds height.</p>
+  </div>
+  <form id="search">
+    <input type="search" id="name" aria-label="Researcher name and optional affiliation, ORCID or OpenAlex ID" placeholder="Name" autocomplete="off" required maxlength="120">
+    <button>Search →</button>
+  </form>
+  <p id="status" role="status"></p>
+  <div id="choices" hidden>
+    <input id="refine" type="search" aria-label="Filter researcher matches" placeholder="Filter by institution or research topic">
+    <div id="matches"></div>
+  </div>
+  <div id="examples"><a href="/?person=A5108093963">Explore Geoffrey Hinton’s skyline ↗</a></div>
+  <dialog id="importer">
+    <h2>Import papers</h2>
+    <p>Processed only in this tab. Nothing is uploaded. Use a UTF-8 CSV with these headers. Years may be blank; topic is optional.</p>
+    <code>title,year,citations,topic</code>
+    <label for="author">Display name</label><input id="author" maxlength="90" autocomplete="off">
+    <input type="file" id="file" accept=".csv,text/csv">
+    <p id="csvError" role="alert"></p>
+    <button id="readCsv">Build skyline</button>
+    <button id="cancelCsv">Cancel</button>
+  </dialog>
+  <div id="workspace" hidden>
+    <section>
+      <div class="options">
+        <div id="architecture" role="group" aria-labelledby="styleLabel">
+          <span id="styleLabel">Architecture</span>
+          <label><input type="radio" name="architecture" value="signature" checked><span>Signature</span></label>
+          <label><input type="radio" name="architecture" value="deco"><span>Art Deco</span></label>
+          <label><input type="radio" name="architecture" value="glass"><span>Glass</span></label>
+          <label><input type="radio" name="architecture" value="curves"><span>Curves</span></label>
+        </div>
+        <select id="format" aria-label="Poster format">
+          <option value="800">Feed 4:5</option>
+          <option value="562.5">Story 9:16</option>
+          <option value="1500">Wide 3:2</option>
+        </select>
+      </div>
+      <canvas id="poster" width="1600" height="2000" aria-label="Interactive research skyline. Select a paper below for keyboard access."></canvas>
+      <div class="timeline">
+        <button id="play">▶ Replay</button>
+        <button id="restart">Restart</button>
+        <input type="range" id="year" aria-label="Publication year">
+        <output id="when" for="year"></output>
+      </div>
+      <p id="replayHint" role="status"></p>
+      <div class="options">
+        <button id="download">Download PNG</button>
+        <button id="movie" hidden>Save replay</button>
+      </div>
+      <p id="photoHint" hidden role="status"></p>
+      <p id="linkNote" role="status"></p>
+    </section>
+    <aside>
+      <small>Researcher studio</small>
+      <h2 id="researcher"></h2>
+      <div id="identity">
+        <small id="persona"></small>
+        <p id="narrative"></p>
+        <details>
+          <summary>Edit caption · local only</summary>
+          <textarea id="captionText" rows="6" maxlength="1500" aria-label="Caption"></textarea>
+          <button id="resetCaption">Reset caption</button>
+        </details>
+        <button id="copy">Copy caption</button>
+      </div>
+      <p id="source"></p>
+      <details id="review">
+        <summary>Review papers &amp; profiles</summary>
+        <p>Uncheck incorrect papers. Combine only verified profiles for the same person. Public IDs and selections appear in the URL.</p>
+        <div id="combine">
+          <label for="other">Additional OpenAlex author IDs, separated by commas</label>
+          <input id="other" autocomplete="off" placeholder="A123, A456">
+          <button id="merge">Load combined records</button>
+        </div>
+        <p id="reviewStatus" role="status"></p>
+        <div id="records"></div>
+        <button id="apply">Apply selection</button>
+        <button id="restore">Restore all</button>
+      </details>
+      <label for="story">Featured papers</label>
+      <select id="story">
+        <option value="impact">Most cited papers</option>
+        <option value="journey">Research journey</option>
+        <option value="custom">My own picks</option>
+      </select>
+      <p id="hint"></p>
+      <div id="picks"></div>
+      <div id="featured"></div>
+      <div id="paperHome"><article id="paper" aria-live="polite"></article></div>
+      <details>
+        <summary>Explore publications</summary>
+        <input id="findPaper" type="search" aria-label="Find title" placeholder="Find title">
+        <select id="topic" aria-label="Publication topic"></select>
+        <div id="papers"></div>
+      </details>
+      <p>Buildings rise from equal bases in proportion to citation counts. Facade colors vary by material. Towers overlap, and each skyline has its own scale.</p>
+    </aside>
+  </div>
+</main>
+<dialog id="videoSave" aria-labelledby="videoTitle">
+  <h2 id="videoTitle">Replay ready</h2>
+  <p id="videoHelp" role="status"></p>
+  <button id="shareVideo">Save to Photos</button>
+  <a id="videoFile">Download to Files</a>
+  <button id="closeVideo">Close</button>
+</dialog>
+<dialog id="photo" aria-labelledby="photoHelp">
+  <p id="photoHelp">Touch and hold the image, then choose Save to Photos.</p>
+  <img id="photoImage" alt="Research Skyline">
+  <button id="closePhoto">Close</button>
+</dialog>
+<dialog id="sheet"><button id="closeSheet">Close</button></dialog>
+<footer>
+  <span>© <span id="copyrightYear"></span> Research Skyline. <span>All rights reserved.</span></span>
+  <button id="import" type="button">Import CSV</button>
+  <button data-legal="privacy">Privacy Policy</button>
+  <button data-legal="terms">Terms of Service</button>
+  <a id="feedback" hidden>Email feedback ↗</a>
+  <a id="coffee" hidden target="_blank" rel="noopener noreferrer">☕ Buy me a coffee ↗</a>
+</footer>
+<dialog id="legal" aria-labelledby="legalTitle">
+  <button id="closeLegal">Close</button>
+  <h2 id="legalTitle"></h2>
+  <div id="privacy">
+    <p>As you type, partial names and affiliations may be sent to this server and OpenAlex before you press Search. The server also sends submitted ORCIDs and author IDs to OpenAlex to retrieve public profiles and publications.</p>
+    <p>Searches and public publication results are cached in server memory for up to five minutes. URLs can contain public author and publication IDs, filters and design settings. Hosts may log URLs and IPs. App logs contain request IDs, routes, timing, statuses and error types. Imported files and edited captions stay in your browser and are not included in shared links.</p>
+    <p>To improve search and performance, we count page views, download requests and image previews. Our app logs search type, input length and result counts, not search text, affiliations, ORCIDs or OpenAlex IDs. Private Azure log archives are scheduled for deletion after 30 days.</p>
+    <p>Email feedback opens a draft in your email app. Nothing is sent automatically. If you send it, the recipient sees your email address and message. Please omit sensitive information.</p>
+    <p>Your browser stores your theme until you clear site data. Posters and videos are created on your device.</p>
+    <p>External sites apply their own privacy policies. The linked platform (Ko-fi or Buy Me a Coffee) and its payment providers handle payments. This app does not collect card details.</p>
+    <a href="https://openalex.org/" target="_blank" rel="noopener noreferrer">Visit OpenAlex for data questions or corrections ↗</a>
+  </div>
+  <div id="terms">
+    <p>Research Skyline visualizes public research. Use it lawfully and respect others’ rights. Do not impersonate others, misrepresent research or disrupt the service.</p>
+    <p>OpenAlex records may be incomplete, duplicated or assigned to the wrong author. Verify selections and imported data before sharing. Descriptive labels are for fun, not academic assessments.</p>
+    <p>You may download and share generated posters and videos with their watermark and attribution intact. Third-party material remains subject to its respective owners’ rights and licenses.</p>
+    <p>The service is provided as is, without guarantees of accuracy or uninterrupted availability. Support is voluntary and does not unlock features. Nothing here limits rights that cannot be waived under applicable law.</p>
+    <h3>Architectural Designs and Visual Representations</h3>
+    <p>Research Skyline generates fictional cityscapes from academic publication data. Its stylized buildings draw inspiration from common architectural styles and geometric forms.</p>
+    <p>These visualizations are not intended to reproduce specific buildings or architectural designs. Any resemblance does not imply affiliation with, sponsorship by, authorization from or endorsement by any architect, building owner or organization.</p>
+    <p>Third parties retain their intellectual property rights. Rights holders may contact us to request a review. Please identify the work in question and include a skyline link or screenshot.</p>
+  </div>
+  <p id="contact" hidden><span>Contact: </span><a></a></p>
+</dialog>
+<script src="/waterfront.js"></script>
+<script src="/csv.js" defer></script>
+<script src="/app.js" type="module"></script>
+</html>

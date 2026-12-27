@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!package.json
+!package-lock.json
+!server.js
+!public/
+!public/index.html
+!public/style.css
+!public/app.js
+!public/waterfront.js
+!public/landmarks.js
