@@ -1,10 +1,20 @@
+<div align="center">
+
 # Research Skyline
 
-**What would your research career look like as a city?** Each building is a paper. The more citations it has, the taller it rises.
+**What would your research career look like as a city?**
 
-[Build your skyline](https://researchskyline.fun/) · [Explore Geoffrey Hinton’s skyline](https://researchskyline.fun/?person=A5108093963&light=sunset&format=1500) · [Embed a card](#embed-a-card)
+Every paper is a building. Every citation adds height.
+
+[![Tests](https://github.com/citesky/researchskyline/actions/workflows/test.yml/badge.svg)](https://github.com/citesky/researchskyline/actions/workflows/test.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-17665f)](./LICENSE)
+[![OpenAlex](https://img.shields.io/badge/data-OpenAlex-24486a)](https://openalex.org/)
+
+**[Build your skyline](https://researchskyline.fun/)** · [Explore Geoffrey Hinton’s skyline](https://researchskyline.fun/?person=A5108093963&light=sunset&format=1500) · [Embed a card](#embed-a-card) · [简体中文](./README.zh-CN.md)
 
 [![Geoffrey Hinton’s skyline growing from 1976 to 2026, one publication year at a time](./docs/hinton.gif)](https://researchskyline.fun/?person=A5108093963&light=sunset&format=1500)
+
+</div>
 
 Watch for the tallest tower in 2015: *Deep learning*. Replay adds papers by publication year using current citation counts, not historical counts. [View the still image](./docs/hinton-card.png).
 
@@ -28,13 +38,13 @@ Data: [OpenAlex](https://openalex.org/). Profiles can contain omissions or misat
 
 ## Embed a card
 
-For a static card, upload your PNG to your repository and link it to your skyline. Here’s a working example:
+Open a single [OpenAlex profile](https://researchskyline.fun/?person=A5108093963) and choose **Embed card → Copy Markdown**. Paste the result into your GitHub profile README. The card updates from OpenAlex without a GitHub Action.
 
 ```markdown
-[![Geoffrey Hinton’s skyline](https://raw.githubusercontent.com/citesky/researchskyline/main/docs/hinton-card.png)](https://researchskyline.fun/?person=A5108093963)
+[![Geoffrey Hinton’s skyline](https://researchskyline.fun/card/A5108093963.png?style=glass&light=sunrise)](https://researchskyline.fun/?person=A5108093963&style=glass&light=sunrise)
 ```
 
-**Live cards** are included in this source release, not yet on the hosted demo. On an updated installation, open a single public profile and choose **Embed card → Copy Markdown**. The image refreshes from OpenAlex without a scheduled GitHub Action. [Card options and caching](./docs/guide.md#live-cards).
+Replace `A5108093963` in both URLs with your OpenAlex author ID. Cards use the full public profile. For a CSV import, combined profiles or a handpicked selection, download a PNG instead. [Styles and caching](./docs/guide.md#live-cards)
 
 ## Run locally
 
@@ -47,4 +57,4 @@ npm start
 
 Open [localhost:4173](http://127.0.0.1:4173). No frontend build required. Run `npm test` before submitting a change.
 
-[Configuration and data guide](./docs/guide.md) · [Report a bug](https://github.com/citesky/researchskyline/issues) · [Support Research Skyline](https://ko-fi.com/researchskyline) · [MIT license](./LICENSE)
+[Configuration and data guide](./docs/guide.md) · [Contribute](./CONTRIBUTING.md) · [Report a bug](https://github.com/citesky/researchskyline/issues) · [Support Research Skyline](https://ko-fi.com/researchskyline) · [MIT license](./LICENSE)
