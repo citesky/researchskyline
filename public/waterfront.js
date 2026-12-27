@@ -48,6 +48,7 @@ const outlines=[
   "M0 1V.24Q0 .08 .38 0H.62Q1 .08 1 .24V1Z M.22 .2Q.5 .06 .78 .2V.27H.22Z",
   "M0 1V.18Q0 .1 .17 .1H.35V0H.65V.1H.83Q1 .1 1 .18V1Z"
 ];
+const {Path2D,DOMMatrix,createCanvas}=typeof document==="undefined"?await import("@napi-rs/canvas"):globalThis;
 const silhouettes=outlines.map(path=>new Path2D(path));
 const cityStyles={
   deco:[0,9,12,5,14,20,21,22,23,24,25,26,27],
@@ -55,7 +56,7 @@ const cityStyles={
   curves:[18,4,19,1,10,11,36,37,38,39,40,41,42,43]
 };
 
-function drawStylePreview(canvas,style) {
+export function drawStylePreview(canvas,style) {
   const ids=cityStyles[style]??[0,1,7,9,11];
   const ctx=canvas.getContext("2d");
   ctx.fillStyle="#ffdfac";
@@ -76,7 +77,7 @@ let cloudLayer;
 function drawClouds(c,width,sun,sunY,morning,identity) {
   const key=`${width}:${sun}:${sunY}:${morning}:${identity}`;
   if(cloudLayer?.key!==key) {
-    const layer=document.createElement("canvas");
+    const layer=createCanvas?createCanvas(Math.ceil(width),620):document.createElement("canvas");
     layer.width=Math.ceil(width);
     layer.height=620;
     const ctx=layer.getContext("2d",{willReadFrequently:true});
@@ -118,11 +119,12 @@ function drawClouds(c,width,sun,sunY,morning,identity) {
   c.drawImage(cloudLayer.layer,0,0);
 }
 
-function drawSkyline(canvas,{name,works,url,total:available,cover=false,architecture},lighting="sunset",featured=[],_caption="",frame=null) {
+export function drawSkyline(canvas,{name,works,url,total:available,cover=false,architecture,card=false},lighting="sunset",featured=[],_caption="",frame=null) {
   const morning=lighting==="sunrise"||lighting==="morning";
   const c=canvas.getContext("2d");
-  c.setTransform(2,0,0,2,0,0);
-  const width=canvas.width/2,mid=width/2,portrait=width<1000,story=width<600;
+  const density=card?1:2;
+  c.setTransform(density,0,0,density,0,0);
+  const width=canvas.width/density,mid=width/2,portrait=width<1000,story=width<600;
   const identity=hash(url||name);
   const years=works.map(w=>w.year).filter(Boolean);
   const first=Math.min(...years),last=Math.max(...years);
@@ -445,7 +447,7 @@ function drawSkyline(canvas,{name,works,url,total:available,cover=false,architec
   c.globalAlpha=.36;
   for(let j=0;j<122;j+=3) {
     const shift=Math.sin(j*5)*j*.075;
-    c.drawImage(canvas,0,(718-j)*2,canvas.width,6,shift,724+j,width,3);
+    c.drawImage(canvas,0,(718-j)*density,canvas.width,3*density,shift,724+j,width,3);
   }
   c.globalAlpha=1;
   for(let j=0;j<62;j++) {
@@ -464,6 +466,10 @@ function drawSkyline(canvas,{name,works,url,total:available,cover=false,architec
   const summary=frame?`${frame.year?`Through ${frame.year}`:"Including undated works"}\u2003${visible.length} of ${works.length} works`:
     `${coverage}\u2003${total.toLocaleString("en-US")} citations`;
   text(summary,portrait?194:155,"30px system-ui");
+  if(card) {
+    text("researchskyline.fun",778,"bold 23px sans-serif",morning?"#102343":"#fff9eb");
+    return towers;
+  }
   const ink=morning?"#133c51":"#fff9eb";
   const accent=morning?"#225b72":"#ffcf96";
   function badge(x,y,i) {

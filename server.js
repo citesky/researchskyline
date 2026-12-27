@@ -6,6 +6,7 @@ import {gzip} from "node:zlib";
 import {promisify} from "node:util";
 import {createCanvas} from "@napi-rs/canvas";
 import {workId} from "./public/landmarks.js";
+import {drawSkyline} from "./public/waterfront.js";
 
 const localEnv=new URL("./.env.local",import.meta.url);
 if(existsSync(localEnv)) process.loadEnvFile(localEnv);
@@ -194,7 +195,7 @@ function card({title,summary,works},bright) {
   return canvas.toBuffer("image/png");
 }
 
-const server=createServer(async(req,res)=>{
+export const server=createServer(async(req,res)=>{
   const start=performance.now();
   const requestId=randomUUID();
   res.setHeader("X-Request-Id",requestId);
@@ -233,6 +234,24 @@ const server=createServer(async(req,res)=>{
     }
     if(assets.has(pathname)||["/health","/api/site","/api/people","/api/skyline","/preview.png"].includes(pathname)) entry.route=pathname;
     if(req.method!=="GET") return json(405,{error:"GET only."});
+    if(pathname.startsWith("/card/")) {
+      entry.route="/card/:id.png";
+      const id=pathname.match(/^\/card\/(A\d{1,15})\.png$/)?.[1];
+      const light=searchParams.get("light")??"sunset";
+      const style=searchParams.get("style")??"signature";
+      if(!id||!["sunrise","sunset"].includes(light)||!["signature","deco","glass","curves"].includes(style)) {
+        return json(400,{error:"Invalid OpenAlex author ID, lighting or architecture."});
+      }
+      const image=await cached(`card:${id}:${light}:${style}`,async()=>{
+        const data=await skyline(id,log);
+        if(!data.works.length) return null;
+        const canvas=createCanvas(1200,800);
+        drawSkyline(canvas,{...data,architecture:style,card:true},light);
+        return canvas.encode("png");
+      });
+      if(!image) return json(404,{error:"No publications for this researcher."});
+      return send(200,"image/png",image,"public, max-age=3600");
+    }
     if(pathname==="/preview.png") {
       const info=await social(searchParams,log);
       return send(200,"image/png",card(info,searchParams.get("light")==="sunrise"),"public, max-age=300");

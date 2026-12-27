@@ -11,6 +11,7 @@
 <header>
   <a href="/" class="brand"><svg viewBox="0 0 36 36" width="36" height="36" fill="currentColor" aria-hidden="true"><path d="M1 33V21l6-4v16zm9 0V11l6-8v30zm9 0V13h6v20zm9 0V19l6 3v11z"/></svg>Research Skyline</a>
   <div class="header-actions">
+    <a href="https://github.com/citesky/researchskyline" target="_blank" rel="noopener noreferrer">☆ Star on GitHub</a>
     <a href="https://openalex.org/" target="_blank" rel="noopener">Data by OpenAlex ↗</a>
     <button id="theme" type="button" role="switch" aria-label="Bright mode" aria-checked="false">
       <span aria-hidden="true">☀</span><span aria-hidden="true">☾</span>
@@ -70,6 +71,7 @@
       <div class="options">
         <button id="download">Download PNG</button>
         <button id="movie" hidden>Save replay</button>
+        <button id="embed" hidden>Embed card</button>
       </div>
       <p id="photoHint" hidden role="status"></p>
       <p id="linkNote" role="status"></p>
@@ -133,9 +135,19 @@
   <img id="photoImage" alt="Research Skyline">
   <button id="closePhoto">Close</button>
 </dialog>
+<dialog id="embedDialog" aria-labelledby="embedTitle">
+  <h2 id="embedTitle">Embed your skyline</h2>
+  <p>This card uses the full OpenAlex profile and your current style and lighting. It refreshes as publications change.</p>
+  <label for="embedCode">Markdown for your GitHub README</label>
+  <textarea id="embedCode" readonly rows="5"></textarea>
+  <button id="copyEmbed">Copy Markdown</button>
+  <button id="closeEmbed">Close</button>
+  <p id="embedStatus" role="status"></p>
+</dialog>
 <dialog id="sheet"><button id="closeSheet">Close</button></dialog>
 <footer>
-  <span>© <span id="copyrightYear"></span> Research Skyline. <span>All rights reserved.</span></span>
+  <span>© <span id="copyrightYear"></span> Research Skyline</span>
+  <a href="https://github.com/citesky/researchskyline" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
   <button id="import" type="button">Import CSV</button>
   <button data-legal="privacy">Privacy Policy</button>
   <button data-legal="terms">Terms of Service</button>
@@ -166,7 +178,6 @@
   </div>
   <p id="contact" hidden><span>Contact: </span><a></a></p>
 </dialog>
-<script src="/waterfront.js"></script>
 <script src="/csv.js" defer></script>
 <script src="/app.js" type="module"></script>
 </html>

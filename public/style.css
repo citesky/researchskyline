@@ -93,6 +93,7 @@ main:has(#choices:not([hidden])) #examples { display:none }
 #paper button,#review button { margin:4px 4px 4px 0; font-size:13px; padding:9px }
 #linkNote { margin:10px auto 0; text-align:center; font-size:13px }
 #linkNote:empty { margin:0 }
+#embedCode { display:block; width:100%; margin:8px 0 14px; overflow-wrap:anywhere }
 #photoHint { text-align:center; font-size:14px }
 #photo { text-align:center }
 #videoFile { display:block; margin:18px 0; color:inherit }

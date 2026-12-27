@@ -1,4 +1,5 @@
 import {landmarks,portrait,publicationYears,workId,restorePicks,importedWorks} from "./landmarks.js";
+import {drawSkyline,drawStylePreview} from "./waterfront.js";
 
 const $=id=>document.getElementById(id);
 const canvas=$("poster");
@@ -141,6 +142,7 @@ for(const option of styleOptions) {
   drawStylePreview(preview,option.value);
 }
 function updateProfileLink() {
+  $("embed").hidden=profile.local||profile.ids.includes(",")||profile.works.length!==records.length;
   if(profile.local) {
     history.replaceState(null,"","/");
     $("linkNote").textContent="Local import · download before leaving. No share URL.";
@@ -163,6 +165,23 @@ function updateProfileLink() {
   $("linkNote").textContent="";
   history.replaceState(null,"",`/?${params}`);
 }
+$("embed").onclick=()=>{
+  const params=new URLSearchParams({style:profile.architecture,light:lighting()});
+  const image=`${location.origin}/card/${profile.ids}.png?${params}`;
+  $("embedCode").value=`[![Research Skyline](${image})](${location.href})`;
+  $("embedStatus").textContent="";
+  $("embedDialog").showModal();
+};
+$("closeEmbed").onclick=()=>$("embedDialog").close();
+$("copyEmbed").onclick=async()=>{
+  try {
+    await navigator.clipboard.writeText($("embedCode").value);
+    $("embedStatus").textContent="Markdown copied.";
+  } catch {
+    $("embedCode").select();
+    $("embedStatus").textContent="Copy the selected Markdown manually.";
+  }
+};
 $("architecture").onchange=event=>{
   profile.architecture=event.target.value;
   render();
