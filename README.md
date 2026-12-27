@@ -1,5 +1,17 @@
 # Research Skyline
 
+[Research Skyline](https://researchskyline.fun/) turns a researcher’s publications into a city. Each paper is a building. The more citations it has, the taller it rises within that skyline.
+
+## Example: Geoffrey Hinton
+
+[Explore Geoffrey Hinton’s skyline](https://researchskyline.fun/?person=A5108093963&light=sunset&format=562.5) and select the tallest tower to see his most cited paper, *Deep learning*. Press **Replay** to watch the city grow by publication year. Tower heights use today’s citation counts, not historical counts.
+
+<a href="https://researchskyline.fun/?person=A5108093963&amp;light=sunset&amp;format=562.5">
+  <img src="./docs/hinton.jpg" width="360" alt="Geoffrey Hinton’s sunset skyline with 412 publications and three numbered towers marking his most cited papers">
+</a>
+
+## Build your own skyline
+
 Type a researcher’s name for suggestions, submit an ORCID, or open a profile directly with an OpenAlex author ID or URL. Filter up to 30 candidates by institution or topic. Use the arrow keys and Enter to select a profile, or Escape to dismiss. Same-name profiles remain separate.
 
 The landing city is illustrative. Each selected OpenAlex profile seeds its own tower positions, architectural details and sunrise palette. The homepage and all profiles share one sunset palette. Each paper has a stable facade finish, with cooler glass, warm masonry and darker metal tones. Glass reflects the sky on the sunlit side, and more rooms light up at sunset. Window patterns stay fixed during replay. Opening the same profile with unchanged data and settings reproduces the design.
@@ -45,17 +57,9 @@ The app writes JSON to stdout/stderr. Count `event=pageview` by `kind` (`home` o
 
 For `/api/people`, compare `durationMs` by `searchMode` (`submit` or `suggest`), `inputLength` and `results`. Search text, affiliations, ORCIDs, OpenAlex IDs, raw URLs, IPs, imported content, captions and feedback are excluded from app logs. For `/api/skyline`, compare `durationMs` by `works`. Exclude aborted requests from completed-response percentiles.
 
-Production uses Azure Monitor diagnostics on the dedicated Container Apps environment. Route only `ContainerAppConsoleLogs` to private Blob Storage, not HTTP logs. In `insights-logs-containerappconsolelogs`, UTC hourly blobs contain the JSON console messages. Filter by app name before counting; the route covers the entire environment. Limit log access to authorized operators since searches can contain personal data. A lifecycle rule schedules deletion of append and block blobs after 30 days since last modification. Review separate hosting logs and retention before changing providers.
-
 ## Deploy
 
 Deploy this directory alone to a Node web service. Set the start command to `npm start`, `HOST` to `0.0.0.0`, `PORT` to the hosting provider's assigned port, and the health check path to `/health`. Set `OPENALEX_API_KEY` in the provider's secret settings for production API access. No credentials are sent to the browser. Use HTTPS for clipboard access. Configure request quotas at the hosting edge to match the OpenAlex plan. Only the listed public files are served.
-
-### Azure Container Apps
-
-Build the Dockerfile from this directory for Linux x86-64. It installs locked runtime dependencies and CJK fonts. Set `PUBLIC_ORIGIN` to the public HTTPS origin without a trailing slash for absolute 1200×630 social preview images. The image excludes `.env.local`; set `PUBLIC_CONTACT_EMAIL` separately and reference an Azure Container Apps secret for `OPENALEX_API_KEY`. Do not upload a source archive containing local settings.
-
-Use a production-eligible subscription and a Consumption environment. Start with 0.25 vCPU, 0.5 GiB memory, 0–1 replicas, external HTTPS ingress targeting port 8080 and `/health` for HTTP readiness. Scale-to-zero can delay the first request. Image registry, build, traffic and logging charges can apply independently of the compute allowance.
 
 ## Data and interactions
 
